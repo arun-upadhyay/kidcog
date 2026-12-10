@@ -409,6 +409,7 @@ export default function QuizScreen({ test, onFinish, onExit, submitting, error }
           </View>
         ) : profile.openAnswerMode === 'voice' ? (
           <VoiceAnswer
+            key={question.id}
             value={current}
             onChange={(t) => setAnswers((a) => ({ ...a, [question.id]: t }))}
             uiScale={s}
@@ -428,6 +429,7 @@ export default function QuizScreen({ test, onFinish, onExit, submitting, error }
             />
             {profile.openAnswerMode === 'both' && (
               <VoiceAnswer
+                key={question.id}
                 value={current}
                 onChange={(t) => setAnswers((a) => ({ ...a, [question.id]: t }))}
                 uiScale={s}

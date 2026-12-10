@@ -35,12 +35,19 @@ export default function VoiceAnswer({
 }: VoiceAnswerProps) {
   // "Say it again" replaces the answer; otherwise speaking again adds to it.
   const replaceNext = useRef(false);
+  // Transcription takes seconds; read the answer as it is when the words
+  // arrive, not as it was when STOP was pressed, so typing meanwhile survives.
+  const latest = useRef(value);
+  latest.current = value;
   const [editing, setEditing] = useState(false);
   const { stage, seconds, problem, toggle } = useVoiceCapture((text) => {
     // Append rather than replace: if they typed something first, or spoke
     // twice, nothing they already had should vanish.
     if (replaceNext.current) { replaceNext.current = false; onChange(text); }
-    else onChange(value.trim() ? `${value.trim()} ${text}` : text);
+    else {
+      const now = latest.current.trim();
+      onChange(now ? `${now} ${text}` : text);
+    }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   });
   useEffect(() => { if (stage === 'recording') setEditing(false); }, [stage]);
@@ -91,7 +98,8 @@ export default function VoiceAnswer({
   // rings), thinking (spinner), and done (a "You said" bubble).
   const busy = stage === 'working' || stage === 'starting';
   const live = stage === 'recording';
-  const heard = value.trim().length > 0;
+  // While fixing the words the box stays put, even if it is emptied to retype.
+  const heard = value.trim().length > 0 || editing;
   // Once there is an answer the words matter most, so the button steps back.
   const size = heard && !live && !busy ? scaled(84, uiScale) : scaled(128, uiScale);
 
